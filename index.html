@@ -20,8 +20,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 .container{max-width:840px;margin:0 auto;padding:12px}
 .card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
 .card-title{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px}
-
-/* 输入区 */
 .ig{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:460px){.ig{grid-template-columns:1fr}}
 .field label{font-size:12px;font-weight:600;color:var(--sub);display:block;margin-bottom:5px}
@@ -33,18 +31,13 @@ input[type=number].price-input{background:#fffbeb;border-color:var(--amber);colo
 .qbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .qbtn{padding:5px 10px;border-radius:18px;border:1.5px solid var(--border);background:#fff;font-size:11.5px;font-weight:600;color:var(--sub);cursor:pointer;}
 .qbtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-
-/* 新增：价格输入组的样式 */
 .price-group{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 .price-item{display:flex;flex-direction:column}
 .price-label{font-size:11px;font-weight:600;margin-bottom:4px;color:var(--text)}
 .price-label span{color:var(--sub);font-weight:400;margin-left:2px}
-
 .export-row{display:flex;gap:8px;margin-top:10px}
 .ebtn{padding:7px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;}
 .ePng{background:var(--green)} .ePdf{background:var(--red)}
-
-/* 表 */
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{background:#f8fafc;font-size:10.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;padding:7px 5px;border-bottom:2px solid var(--border);}
 td{padding:9px 5px;border-bottom:1px solid #f1f5f9;text-align:center}
@@ -55,8 +48,6 @@ td{padding:9px 5px;border-bottom:1px solid #f1f5f9;text-align:center}
 .bFair{background:#ecfdf5;color:#059669}
 .bPrem{background:#fff7ed;color:#c2410c}
 .note{font-size:11px;color:#64748b;margin-top:8px;line-height:1.6}
-
-/* 指标释义 */
 details.card summary { cursor: pointer; list-style: none; outline: none; }
 details.card summary::-webkit-details-marker { display: none; }
 details.card[open] summary { margin-bottom: 12px; }
@@ -72,52 +63,46 @@ details.card .exp-content { border-top: 1px dashed var(--border); padding-top: 1
 
 <div class="header">
   <h1>🛢️ 三桶油 · <span>2025年报底仓测算器</span></h1>
-  <div class="sub">油价联动 ✅ | 手动更新股价 ⚠️ | 指标释义已添加 👇</div>
+  <div class="sub">油价联动 ✅ | 手动更新股价 ⚠️ | 当前默认油价：90美元</div>
 </div>
 
 <div class="container">
-  <!-- 输入区 -->
   <div class="card">
     <div class="card-title">🎛️ 宏观变量 & 股价输入</div>
     <div class="ig">
-      <!-- 布伦特油价 -->
       <div class="field">
         <label>🛢️ 布伦特均价（$ / bbl）</label>
         <div class="rrow">
-          <input type="range" id="brentR" min="35" max="110" step="1" value="68.19" oninput="applyBrent(this.value)">
-          <span class="rval" id="brentShow">68.19</span>
+          <input type="range" id="brentR" min="35" max="110" step="1" value="90" oninput="applyBrent(this.value)">
+          <span class="rval" id="brentShow">90.00</span>
         </div>
-        <input type="number" id="brentN" value="68.19" min="35" max="110" step="0.5" style="margin-top:7px" oninput="applyBrent(this.value)">
+        <input type="number" id="brentN" value="90" min="35" max="110" step="0.5" style="margin-top:7px" oninput="applyBrent(this.value)">
         <div class="qbtns">
           <button class="qbtn" data-v="45">深渊45</button>
           <button class="qbtn" data-v="55">压力55</button>
-          <button class="qbtn active" data-v="68.19">2025实68</button>
-          <button class="qbtn" data-v="75">中性75</button>
+          <button class="qbtn" data-v="68">2024实68</button>
+          <button class="qbtn active" data-v="90">当前90</button>
           <button class="qbtn" data-v="95">景气95</button>
         </div>
       </div>
 
-      <!-- 当前股价输入（已优化标签） -->
       <div class="field">
         <label>💰 当前市场价格（请手动填入最新价）</label>
         <div class="price-group">
-          <!-- 海油 -->
           <div class="price-item">
             <div class="price-label">中国海油 <span>600938</span></div>
             <input type="number" id="priceCNOOC" class="price-input" value="25.90" step="0.01" placeholder="海油" oninput="recalc()">
           </div>
-          <!-- 石油 -->
           <div class="price-item">
             <div class="price-label">中国石油 <span>601857</span></div>
             <input type="number" id="priceCNPC" class="price-input" value="10.88" step="0.01" placeholder="石油" oninput="recalc()">
           </div>
-          <!-- 石化 -->
           <div class="price-item">
             <div class="price-label">中国石化 <span>600028</span></div>
             <input type="number" id="priceSinopec" class="price-input" value="5.81" step="0.01" placeholder="石化" oninput="recalc()">
           </div>
         </div>
-        <div class="note">⚠️ 由于浏览器限制，无法自动抓取实时行情。请在此处手动更新今日收盘价，以确保下方“价值水位”准确。</div>
+        <div class="note">⚠️ 由于浏览器限制，无法自动抓取实时行情。请在此处手动更新今日收盘价。</div>
       </div>
     </div>
     <div class="export-row">
@@ -126,7 +111,6 @@ details.card .exp-content { border-top: 1px dashed var(--border); padding-top: 1
     </div>
   </div>
 
-  <!-- 结果表 -->
   <div class="card" id="outCard">
     <div class="card-title">📊 价值水位测算（基于股息锚点）</div>
     <table>
@@ -151,9 +135,8 @@ details.card .exp-content { border-top: 1px dashed var(--border); padding-top: 1
     </div>
   </div>
 
-  <!-- 指标释义 -->
   <details class="card">
-    <summary class="card-title">📖 点击展开：核心指标释义（小白也能懂）</summary>
+    <summary class="card-title">📖 点击展开：核心指标释义</summary>
     <div class="exp-content">
       <div class="exp-item">
         <h4>1. 预估净利（亿元）</h4>
@@ -190,7 +173,11 @@ details.card .exp-content { border-top: 1px dashed var(--border); padding-top: 1
 </div>
 
 <script>
-const B0 = 68.19;
+// ================== 核心修改点 ==================
+// 将基准油价从 68.19 调整为 90.00
+const B0 = 90.00; 
+// ==============================================
+
 const M = {
   cnooc: { p0:1220.82, slope:29.5, shares:47.577, payout:0.45, fx:0.915, bv:16.87, pbMult:0.88, ticker:'600938', name:'中国海油' },
   cnpc:  { p0:1573.02, slope:56, shares:183.021, payout:0.547, bv:8.67, pbMult:0.84, ticker:'601857', name:'中国石油' },
@@ -216,7 +203,7 @@ function recalc(){
   const pC = M.cnooc.p0 + dB * M.cnooc.slope;
   const epsC = pC / M.cnooc.shares;
   const dpsC = epsC * M.cnooc.payout * M.cnooc.fx;
-  const baseC = dpsC / 0.038;
+  const baseC = dpsC / 0.038; 
   const pbLimC = M.cnooc.bv * M.cnooc.pbMult;
   const curC = parseFloat(document.getElementById('priceCNOOC').value) || 25.9;
 
@@ -224,13 +211,13 @@ function recalc(){
   const pP = M.cnpc.p0 + dB * M.cnpc.slope;
   const epsP = Math.max(pP,0) / M.cnpc.shares;
   const dpsP = epsP * M.cnpc.payout;
-  const baseP = dpsP / 0.042;
+  const baseP = dpsP / 0.042; 
   const pbLimP = M.cnpc.bv * M.cnpc.pbMult;
   const curP = parseFloat(document.getElementById('priceCNPC').value) || 10.88;
 
   // 3. 中石化
   const dpsS = M.sinopec.dps;
-  const baseS = dpsS / 0.052;
+  const baseS = dpsS / 0.052; 
   const pbLimS = M.sinopec.bv * M.sinopec.pbMult;
   const curS = parseFloat(document.getElementById('priceSinopec').value) || 5.81;
 
