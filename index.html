@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三桶油 · 2025年报底仓测算器（联动修正版）</title>
+
+<!-- 导出用 CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  --bg:#f0f2f5; --card:#fff; --border:#e5e7eb;
+  --blue:#1d4ed8; --green:#059669; --red:#dc2626; --amber:#d97706;
+  --text:#1f2933; --sub:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);padding-bottom:100px;
+}
+.header{
+  background:linear-gradient(135deg,#1e293b,#0f172a);
+  color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:100;
+}
+.header h1{font-size:17px;font-weight:700}
+.header h1 span{color:#60a5fa}
+.header .sub{font-size:11.5px;color:#94a3b8;margin-top:3px}
+
+.container{max-width:840px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
+
+.card-title{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px}
+
+/* 输入区 */
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:460px){.ig{grid-template-columns:1fr}}
+.field label{font-size:12px;font-weight:600;color:var(--sub);display:block;margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+input[type=number]{
+  width:100%;padding:7px 9px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:14px;font-weight:600;outline:none;background:#fafbfc;
+}
+input[type=number]:focus{border-color:var(--blue)}
+.rrow{display:flex;align-items:center;gap:8px}
+.rrow input[type=range]{flex:1}
+.rval{
+  min-width:42px;text-align:center;font-size:13px;font-weight:700;
+  color:var(--blue);background:#eff6ff;padding:2px 6px;border-radius:6px;
+}
+.qbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.qbtn{
+  padding:5px 10px;border-radius:18px;border:1.5px solid var(--border);
+  background:#fff;font-size:11.5px;font-weight:600;color:var(--sub);cursor:pointer;
+}
+.qbtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* 导出按钮 */
+.export-row{display:flex;gap:8px;margin-top:10px}
+.ebtn{
+  padding:7px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;
+  color:#fff;cursor:pointer;
+}
+.ePng{background:var(--green)} .ePdf{background:var(--red)}
+
+/* 表 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  background:#f8fafc;font-size:10.5px;font-weight:700;color:#94a3b8;
+  text-transform:uppercase;letter-spacing:.5px;padding:7px 5px;border-bottom:2px solid var(--border);
+}
+td{padding:9px 5px;border-bottom:1px solid #f1f5f9;text-align:center}
+.tk{font-weight:700;font-size:12.5px;text-align:left}
+.tv{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700}
+.bSafe{background:#ecfdf5;color:#059669}
+.bWarn{background:#fff7ed;color:#d97706}
+.bDanger{background:#fef2f2;color:#dc2626}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛢️ 三桶油 · <span>2025年报底仓测算器</span></h1>
+  <div class="sub">滑块↔输入框双向联动 / 信号三色 / 中石油油价弹性修正</div>
+</div>
+
+<div class="container">
+
+  <!-- 输入 -->
+  <div class="card">
+    <div class="card-title">🎛️ 宏观变量</div>
+
+    <div class="ig">
+      <!-- 布伦特 -->
+      <div class="field">
+        <label>🛢️ 布伦特均价（$ / bbl）</label>
+        <div class="rrow">
+          <input type="range" id="brentR" min="35" max="110" step="1" value="68.19"
+                 oninput="applyBrent(this.value)">
+          <span class="rval" id="brentShow">68.19</span>
+        </div>
+        <!-- 关键：输入框用 oninput+onchange 双保险 -->
+        <input type="number" id="brentN" value="68.19" min="35" max="110" step="0.5"
+               style="margin-top:7px"
+               oninput="applyBrent(this.value)"
+               onchange="applyBrent(this.value)">
+        <div class="qbtns">
+          <button class="qbtn" data-v="45">深渊45</button>
+          <button class="qbtn" data-v="55">压力55</button>
+          <button class="qbtn active" data-v="68.19">2025实68</button>
+          <button class="qbtn" data-v="75">中性75</button>
+          <button class="qbtn" data-v="95">景气95</button>
+        </div>
+      </div>
+
+      <!-- 裂解 + 气价差（仅影响中石化/中石油细节标签，不改主线） -->
+      <div class="field">
+        <label>🔥 裂解价差指数（相对）</label>
+        <div class="rrow">
+          <input type="range" id="crackR" min="0.60" max="1.40" step="0.02" value="0.92"
+                 oninput="recalc()">
+          <span class="rval" id="crackShow">92%</span>
+        </div>
+
+        <label style="margin-top:12px">⛽ 气价差杠杆（相对）</label>
+        <div class="rrow">
+          <input type="range" id="gasR" min="0.70" max="1.30" step="0.02" value="1.00"
+                 oninput="recalc()">
+          <span class="rval" id="gasShow">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="export-row">
+      <button class="ebtn ePng" onclick="expPNG()">📷 PNG</button>
+      <button class="ebtn ePdf" onclick="expPDF()">📄 PDF</button>
+    </div>
+  </div>
+
+  <!-- 结果表 -->
+  <div class="card" id="outCard">
+    <div class="card-title">📊 底仓结果（2025年报口径）</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:left">公司</th>
+          <th>归母净利（亿）</th>
+          <th>DPS（元）</th>
+          <th>保守底仓（股息锚）</th>
+          <th>PB极限硬底</th>
+          <th>当前价</th>
+          <th>信号</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+
+  <!-- 小字说明 -->
+  <div style="font-size:11.5px;color:#64748b;line-height:1.7;padding:0 4px">
+    * 中石油净利弹性 ≈ <b>ΔBrent × 56 亿</b>；中石化净利由裂解指数驱动（此处未联动油价→裂解，需要时可开开关）<br>
+    * 信号规则：当前价 &lt; PB极限 → ⚠️硬底风险；当前价 &gt; 保守底仓×1.25 → ⚠️溢价区；其余→安全
+  </div>
+</div>
+
+<script>
+/* ========================
+   【2025年报】最简净利模型
+   统一用： profit(B) = profit@68.19 + (B-68.19)*slope
+   slope = 亿美金/$（已用年报量级校准）
+   ======================== */
+const B0 = 68.19; // 2025实际 Brent
+
+const M = {
+  cnooc: {
+    // 600938：净利1220.8 @B0，斜率≈29.5 亿/$
+    p0: 1220.82, slope: 29.5,
+    shares: 47.577, payout: 0.45, fx: 0.915, // 港元→人民币折算
+    bv: 16.87, pbLimMult: 0.88,
+    curr: 25.90, ticker:'600938', name:'中国海油'
+  },
+  cnpc: {
+    // 601857：归母净利 1573 @B0；上游毛利弹性≈56亿/$，净利弹性略打折（份额公司/税/费用刚性）
+    p0: 1573.02, slope: 56,
+    shares: 183.021, payout: 0.547,
+    bv: 8.67, pbLimMult: 0.84,
+    curr: 10.88, ticker:'601857', name:'中国石油'
+  },
+  sinopec: {
+    // 600028：由裂解驱动；油价不自动推裂解，所以净利≈常数（除非你开联动开关）
+    p0: 318.09, // @crack=0.92
+    bv: 6.76, pbLimMult: 0.82,
+    dps: 0.20, // 董事会建议每股派息（现金）
+    curr: 5.81, ticker:'600028', name:'中国石化'
+  }
+};
+
+/* ===== 联动核心：唯一入口 ===== */
+function clampB(v){
+  let x = parseFloat(v);
+  if(isNaN(x)) x = B0;
+  return Math.max(35, Math.min(110, x));
+}
+
+function applyBrent(v){
+  const x = clampB(v);
+  // 双向同步
+  document.getElementById('brentR').value = x;
+  document.getElementById('brentN').value = x;
+  document.getElementById('brentShow').textContent = x.toFixed(2);
+
+  // quick-btn 高亮
+  document.querySelectorAll('.qbtn').forEach(b=>{
+    b.classList.toggle('active', Number(b.dataset.v) === x || Math.abs(Number(b.dataset.v)-x)<0.05 );
+  });
+
+  recalc();
+}
+
+/* ===== 计算 + 渲染 ===== */
+function recalc(){
+  const B = clampB(document.getElementById('brentR').value);
+  const crack = parseFloat(document.getElementById('crackR').value)||0.92;
+  const gasMul = parseFloat(document.getElementById('gasR').value)||1.0;
+
+  // 显示同步（防止漏网）
+  document.getElementById('brentShow').textContent = B.toFixed(2);
+  document.getElementById('crackShow').textContent = (crack*100).toFixed(0)+'%';
+  document.getElementById('gasShow').textContent = (gasMul*100).toFixed(0)+'%';
+
+  const dB = B - B0;
+
+  /* 1) 中海油 */
+  const pC = M.cnooc.p0 + dB * M.cnooc.slope;
+  const epsC = pC / M.cnooc.shares;
+  const dpsC = epsC * M.cnooc.payout * M.cnooc.fx;
+  const baseC = dpsC / 0.038;          // 要求股息率 3.8%
+  const pbLimC = M.cnooc.bv * M.cnooc.pbLimMult;
+
+  /* 2) 中石油（修正：净利锚+斜率，不再混用经营利润口径） */
+  const pP = M.cnpc.p0 + dB * M.cnpc.slope;
+  const epsP = Math.max(pP,0) / M.cnpc.shares;
+  const dpsP = epsP * M.cnpc.payout;
+  const baseP = dpsP / 0.042;          // 要求股息率 4.2%
+  const pbLimP = M.cnpc.bv * M.cnpc.pbLimMult;
+
+  /* 3) 中石化：裂解联动（可选：你将来可加 crack = f(B) ） */
+  const pS = Math.max(M.sinopec.p0 + (crack - 0.92)*1400, 80);
+  const dpsS = M.sinopec.dps;
+  const baseS = dpsS / 0.052;           // 要求股息率 5.2%（波动大→要求高）
+  const pbLimS = M.sinopec.bv * M.sinopec.pbLimMult;
+
+  /* 渲染 */
+  const rows=[
+    {m:M.cnooc, p:pC, dps:dpsC, base:baseC, pbLim:pbLimC},
+    {m:M.cnpc,   p:pP, dps:dpsP, base:baseP, pbLim:pbLimP},
+    {m:M.sinopec,p:pS, dps:dpsS, base:baseS, pbLim:pbLimS},
+  ];
+  let html='';
+  for(const r of rows){
+    const cur = r.m.curr;
+    // 信号优先级：硬底击穿 > 溢价 > 安全
+    let badge;
+    if(cur < r.pbLim - 0.20){
+      badge = '<span class="badge bDanger">⚠️ 硬底击穿风险</span>';
+    } else if(cur > r.base * 1.20){
+      badge = '<span class="badge bWarn">⚠️ 溢价区</span>';
+    } else {
+      badge = '<span class="badge bSafe">✅ 底仓区内</span>';
+    }
+
+    html+=`<tr>
+      <td class="tk">${r.m.name}<br><small>${r.m.ticker}</small></td>
+      <td class="tv">${Math.max(r.p,0).toFixed(0)}</td>
+      <td class="tv">${r.dps.toFixed(2)}</td>
+      <td class="tv" style="color:var(--blue)">${r.base.toFixed(2)}</td>
+      <td class="tv" style="color:var(--sub)">${r.pbLim.toFixed(2)}</td>
+      <td class="tv">${cur.toFixed(2)}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }
+  document.getElementById('tb').innerHTML = html;
+}
+
+/* ===== 快捷按钮 ===== */
+document.querySelectorAll('.qbtn').forEach(btn=>{
+  btn.addEventListener('click',()=> applyBrent(btn.dataset.v));
+});
+
+/* ===== 导出 ===== */
+function capture(){ return html2canvas(document.getElementById('outCard'),{scale:2,backgroundColor:'#ffffff'}); }
+function expPNG(){
+  capture().then(c=>{
+    const a=document.createElement('a');
+    a.download='三桶油底仓_'+document.getElementById('brentR').value+'$.png';
+    a.href=c.toDataURL('image/png'); a.click();
+  });
+}
+function expPDF(){
+  capture().then(c=>{
+    const img=c.toDataURL('image/png');
+    const pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const w=pdf.internal.pageSize.getWidth()-12;
+    const h=c.height*w/c.width;
+    pdf.addImage(img,'PNG',6,6,w,h);
+    pdf.save('三桶油底仓_'+document.getElementById('brentR').value+'$.pdf');
+  });
+}
+
+/* ===== 初始化 ===== */
+applyBrent(B0);
+</script>
+</body>
+</html>
